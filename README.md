@@ -1,25 +1,26 @@
 # Rounding failures and a norm safeguard for Muon’s Polar Express iteration
 
 Can moving a scalar multiplication prevent a large rounding error?
-Even a rule that tries both evaluation orders and keeps the smaller output
-norm fails on the third input. Both norms exceed seven million after five
-steps. In exact arithmetic both results have norm at most 3/2.
+We model five Polar Express steps with fixed binary32 coefficients and exact
+two-term dot sums. Each tensor operation rounds to binary32 and then bfloat16,
+with ties to even. The model checks that each value entering a matrix store is
+zero or has magnitude in [2⁻¹²⁶, 2¹²⁷). On the third input below, even the
+smaller of the two resulting operator norms exceeds seven million. In exact
+arithmetic both orders give the same matrix with operator norm at most 3/2.
 
 ## Results
 
-Each input is a symmetric matrix with rows (d,e) and (e,d). The table gives
-(d,e), then the Euclidean operator norms for (cA)A and c(AA) respectively,
-where A is the current row Gram matrix. The model uses fixed binary32 coefficients
-and exact two-term dot sums. Each tensor operation rounds to binary32 and then
-bfloat16, with ties to even at each rounding.
+At each step A is the row Gram matrix of the current iterate. The reference
+order scales A by c before multiplying by A again. The alternative computes
+the square of A before applying c.
 
 <!-- results-table:begin -->
 | In the paper | Lean declaration | Status | Note |
 |---|---|---|---|
-| this formalization, reference-order example | `MuonRounding.reference_failure` | proved | For (160, 320)/512, normalization fixes the block. Step-five norms are 131 and 135/128. Both exact orders agree with norm at most 3/2. |
-| this formalization, regrouped example | `MuonRounding.regrouped_failure` | proved | For (133, 334)/512, normalization fixes the block. Step-five norms are 289/256 and 7,766,016. Both exact orders agree with norm at most 3/2. |
-| this formalization, common failure | `MuonRounding.shared_failure` | proved | For (138, 330)/512, normalization fixes the block. Step-five norms are 8,224,768 and 7,766,016. Both exact orders agree with norm at most 3/2. |
-| this formalization, application of the classical Gram row-sum bound | `MuonRounding.guard_sound` | proved | For any rational 2×2 output, bounding both absolute Gram row sums by L bounds squared gain by L on every real vector. |
+| this formalization, reference-order example | `MuonRounding.reference_failure` | proved | The modeled normalization leaves the block with rows (160, 320)/512 and (320, 160)/512 unchanged. With fixed binary32 coefficients, exact two-term dot sums and rounding to binary32 then bfloat16 after each tensor operation, the operator norm after five steps is 131 for (cA)A and 135/128 for c(AA). In exact arithmetic both orders give the same matrix with operator norm at most 3/2. |
+| this formalization, regrouped example | `MuonRounding.regrouped_failure` | proved | The modeled normalization leaves the block with rows (133, 334)/512 and (334, 133)/512 unchanged. With fixed binary32 coefficients, exact two-term dot sums and rounding to binary32 then bfloat16 after each tensor operation, the operator norm after five steps is 289/256 for (cA)A and 7,766,016 for c(AA). In exact arithmetic both orders give the same matrix with operator norm at most 3/2. |
+| this formalization, common failure | `MuonRounding.shared_failure` | proved | The modeled normalization leaves the block with rows (138, 330)/512 and (330, 138)/512 unchanged. With fixed binary32 coefficients, exact two-term dot sums and rounding to binary32 then bfloat16 after each tensor operation, the operator norm after five steps is 8,224,768 for (cA)A and 7,766,016 for c(AA). In exact arithmetic both orders give the same matrix with operator norm at most 3/2. |
+| this formalization, application of the classical Gram row-sum bound | `MuonRounding.guard_sound` | proved | For any rational 2-by-2 output Y, if each absolute row sum of the column Gram matrix Y^T Y is at most L, then the squared Euclidean norm of Yv is at most L times the squared Euclidean norm of v for every real two-vector v. |
 <!-- results-table:end -->
 
 ## Proofs
@@ -53,7 +54,7 @@ nonfinite values and avoid downward numerical errors in the test.
 
 David I. Goldstick selected the scope. GPT-6.3-Astra High assisted with numerical
 experiments, statement design, proofs and writing. Claude Opus 5.5 Extra High
-independently audited the statements and the planned results table.
+independently audited the statements and reviewed the publication record.
 Based on [the TheoremRadar template](https://github.com/theoremradar/palomar-agent-template/commit/daa8723502c0df0dee2a4298ee47b64a0e305a11).
 
 ## Local checks
@@ -64,7 +65,9 @@ Use the pinned toolchain with the kernel replay tools installed.
 lake exe cache get
 lake build
 python3 scripts/check-audit-pin.py --require
-./scripts/check-lemma.sh Solution
+./scripts/check-lemma.sh Solution \
+  MuonRounding.reference_failure MuonRounding.regrouped_failure \
+  MuonRounding.shared_failure MuonRounding.guard_sound
 ./scripts/check-statements.sh
 ./scripts/kernels-local.sh
 ```

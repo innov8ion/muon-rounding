@@ -2,14 +2,14 @@ version: "v0.4"
 project:
   name: "Rounding failures and a norm safeguard for Muon’s Polar Express iteration"
   description: >-
-    Can changing the order of a scalar multiplication protect a low-precision
-    matrix iteration? Three symmetric 2×2 inputs illustrate the problem for
-    five Polar Express steps. The first two reverse which order has a large
-    output. On the third, both operator norms exceed seven million, while
-    the exact computation stays below two at step five. The model uses fixed
-    binary32 coefficients and rounds each tensor operation to binary32 then
-    bfloat16. An exact test on the output Gram matrix bounds amplification
-    on every real vector.
+    We study five Polar Express steps with fixed binary32 coefficients and
+    exact two-term dot sums. Each tensor operation rounds to binary32 and
+    then to bfloat16, with ties to even. For two symmetric 2×2 inputs,
+    changing when the scalar multiplication occurs reverses which order
+    produces a large operator norm. On a third input, both norms exceed
+    seven million. In exact arithmetic both orders give the same matrix
+    with operator norm at most 3/2 on each input. A separate exact test
+    on the column Gram matrix bounds amplification on every real vector.
   authors: ["David I. Goldstick"]
   license: "Apache-2.0"
   responsible_maintainers: ["David I. Goldstick"]
@@ -73,7 +73,7 @@ automation:
         hardware: "Local Apple silicon Mac"
       prompting_notes: "Investigate concrete finite failures, check normalization and develop a sound norm test."
   spend_usd: "not tracked"
-  notes: "David I. Goldstick approved the research scope. AI assisted the search, programming, statement design, Lean proofs and documentation. Claude Opus 5.5 Extra High independently audited the statements and the Stage 2 record."
+  notes: "David I. Goldstick approved the research scope. AI assisted the search, programming, statement design, Lean proofs and documentation. Claude Opus 5.5 Extra High independently audited the statements and reviewed the publication record at Stages 2 and 4."
 fidelity:
   divergences: >-
     Five fixed dyadic triples, the binary32 roundings of the first five
@@ -82,14 +82,15 @@ fidelity:
     The model follows the unfused order with exact two-term dot sums and
     explicit nearest-even stores. Each input to the matrix store must be
     zero or have magnitude in [2^(-126), 2^127).
-    The raw norm is rounded to binary32 then bfloat16 before a rounded scale
+    The Frobenius norm uses an exact sum of squares and rounds to binary32
+    then bfloat16 before a rounded scale
     and epsilon addition. Only unit-denominator cases strictly inside one
     binade are asserted. No fused operations, exceptional values, subnormal
     behavior or general IEEE refinement. The Gram test uses exact arithmetic.
 review:
   status: "AI statement audit completed"
   reviewers: []
-  notes: "GPT-6.3-Astra High drafted the statements. Claude Opus 5.5 Extra High performed a fresh, read-only, different-family Stage 2 audit. Statements PASS and planned record PASS on d16c8c3. This was an AI audit, without human peer review."
+  notes: "GPT-6.3-Astra High drafted the statements. Claude Opus 5.5 Extra High performed a fresh, read-only, different-family Stage 2 audit. Statements PASS and planned record PASS on d16c8c3. The first Stage 4 record audit by Claude Opus 5.5 Extra High returned FAIL on 53ccfbc. The README opening and standalone theorem notes were revised to state the arithmetic model and identify the inputs and evaluation orders. These are AI audits without human peer review."
 alignment:
   namespace: "MuonRounding"
   statements:
@@ -97,20 +98,38 @@ alignment:
       lean: "MuonRounding.reference_failure"
       module: "Solution"
       status: "proved"
-      note: "For (160, 320)/512, normalization fixes the block. Step-five norms are 131 and 135/128. Both exact orders agree with norm at most 3/2."
+      note: >-
+        The modeled normalization leaves the block with rows (160, 320)/512
+        and (320, 160)/512 unchanged. With fixed binary32 coefficients, exact
+        two-term dot sums and rounding to binary32 then bfloat16 after each
+        tensor operation, the operator norm after five steps is 131 for
+        (cA)A and 135/128 for c(AA). In exact arithmetic both orders give
+        the same matrix with operator norm at most 3/2.
     - source: "this formalization, regrouped example"
       lean: "MuonRounding.regrouped_failure"
       module: "Solution"
       status: "proved"
-      note: "For (133, 334)/512, normalization fixes the block. Step-five norms are 289/256 and 7,766,016. Both exact orders agree with norm at most 3/2."
+      note: >-
+        The modeled normalization leaves the block with rows (133, 334)/512
+        and (334, 133)/512 unchanged. With fixed binary32 coefficients, exact
+        two-term dot sums and rounding to binary32 then bfloat16 after each
+        tensor operation, the operator norm after five steps is 289/256 for
+        (cA)A and 7,766,016 for c(AA). In exact arithmetic both orders give
+        the same matrix with operator norm at most 3/2.
     - source: "this formalization, common failure"
       lean: "MuonRounding.shared_failure"
       module: "Solution"
       status: "proved"
-      note: "For (138, 330)/512, normalization fixes the block. Step-five norms are 8,224,768 and 7,766,016. Both exact orders agree with norm at most 3/2."
+      note: >-
+        The modeled normalization leaves the block with rows (138, 330)/512
+        and (330, 138)/512 unchanged. With fixed binary32 coefficients, exact
+        two-term dot sums and rounding to binary32 then bfloat16 after each
+        tensor operation, the operator norm after five steps is 8,224,768 for
+        (cA)A and 7,766,016 for c(AA). In exact arithmetic both orders give
+        the same matrix with operator norm at most 3/2.
     - source: "this formalization, application of the classical Gram row-sum bound"
       lean: "MuonRounding.guard_sound"
       module: "Solution"
       status: "proved"
-      note: "For any rational 2×2 output, bounding both absolute Gram row sums by L bounds squared gain by L on every real vector."
+      note: "For any rational 2-by-2 output Y, if each absolute row sum of the column Gram matrix Y^T Y is at most L, then the squared Euclidean norm of Yv is at most L times the squared Euclidean norm of v for every real two-vector v."
 acknowledgements: "The authors of Polar Express and Muon can fail silently on small blocks, the Lean and Mathlib communities, and the TheoremRadar template."
