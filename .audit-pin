@@ -1,0 +1,8 @@
+{
+  "challenge_sha256": "834fb7b0e92fdffbfcce331ff62545ab4da446d9ee3f705d10f2031be755fdf2",
+  "comparator_sha256": "bd4d90f6c64ea4d82a97f2ce85d7cdaa7f380d9861a41616dad2afb0fa66b69e",
+  "auditor": "Claude Opus 5.5 Extra High",
+  "drafter": "GPT-6.3-Astra High",
+  "same_model_audit": false,
+  "recorded_utc": "2026-12-17T17:13:33Z"
+}

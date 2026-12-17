@@ -56,7 +56,7 @@ status:
     yield the same matrix in each case with norm at most 3/2. For any rational
     2×2 matrix the Gram test gives an upper bound on squared Euclidean gain.
     No guarantee of polar accuracy, convergence, implementation equivalence,
-    optimizer behavior or training outcomes. Proofs pending independent statement audit.
+    optimizer behavior or training outcomes. Independent statement audit complete. Proof development pending.
   # Fill the submission counts once proofs are complete.
   sorry_count: null
   sorry_in_definitions: 0
@@ -83,9 +83,9 @@ fidelity:
     binade are asserted. No fused operations, exceptional values, subnormal
     behavior or general IEEE refinement. The Gram test uses exact arithmetic.
 review:
-  status: "unreviewed"
+  status: "AI-audited draft"
   reviewers: []
-  notes: "Drafted by GPT-6.3-Astra High. Independent Stage 2 audit pending."
+  notes: "GPT-6.3-Astra High drafted the statements. Claude Opus 5.5 Extra High performed a fresh, read-only, different-family Stage 2 audit. Statements PASS and planned record PASS on d16c8c3. This was an AI audit, without human peer review."
 alignment:
   namespace: "MuonRounding"
   statements:
