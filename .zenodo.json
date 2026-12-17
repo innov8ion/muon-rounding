@@ -1,11 +1,27 @@
 {
   "title": "Lean 4 Verification of Rounding Failures and a Norm Safeguard for Muon’s Polar Express Iteration",
   "version": "1.0.0",
-  "description": "<p>Wang, Brunswic and Sengupta report failures on small blocks in <em>Muon can fail silently on small blocks</em> (<a href=\"https://arxiv.org/abs/2612.08388v1\">arXiv:2612.08388v1</a>).</p><p>This private draft studies three 2×2 examples for five steps of the Polar Express schedule of Amsel and colleagues, using fixed binary32 coefficients and two evaluation orders. It proposes an exact Gram test to bound the norm of an accepted output. The statements concern a rounding model and make no hardware or training claims. AI assisted the experiments and Lean development.</p>",
+  "description": "<p>Wang, Brunswic and Sengupta report failures on small blocks in <em>Muon can fail silently on small blocks</em> (<a href=\"https://arxiv.org/abs/2612.08388v1\">arXiv:2612.08388v1</a>).</p><p>Three symmetric 2×2 examples demonstrate rounding failures after five Polar Express steps. With fixed binary32 coefficients, exact two-term dot sums and separate binary32 then bfloat16 stores, both evaluation orders exceed seven million in operator norm on one input. Both exact orders agree and have norm at most 3/2 on all three inputs.</p><p>An exact Gram row-sum check bounds the squared gain of a rational 2×2 output. The bound does not certify polar accuracy. The results concern the stated arithmetic model and make no hardware or training claims. AI assisted the research, Lean proofs and statement review.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "apache-2.0",
-  "creators": [{"name": "Goldstick, David I.", "orcid": "0009-0000-3722-2887"}],
-  "keywords": ["Lean 4", "numerical linear algebra", "bfloat16", "Muon"],
-  "related_identifiers": [{"identifier": "arXiv:2612.08388v1", "relation": "cites", "resource_type": "publication-preprint"}]
+  "creators": [
+    {
+      "name": "Goldstick, David I.",
+      "orcid": "0009-0000-3722-2887"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "numerical linear algebra",
+    "bfloat16",
+    "Muon"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2612.08388v1",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    }
+  ]
 }

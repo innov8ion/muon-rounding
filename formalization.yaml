@@ -9,13 +9,13 @@ project:
     the exact computation stays below two at step five. The model uses fixed
     binary32 coefficients and rounds each tensor operation to binary32 then
     bfloat16. An exact test on the output Gram matrix bounds amplification
-    on every real vector. This private draft states the results for audit.
+    on every real vector.
   authors: ["David I. Goldstick"]
   license: "Apache-2.0"
   responsible_maintainers: ["David I. Goldstick"]
 classification:
   arxiv: ["math.NA", "cs.LG"]
-  msc2020: ["65G50", "65F45"]
+  msc2020: ["65G50", "65F60"]
 sources:
   - title: "Three finite five-step witnesses under two evaluation orders"
     type: original-proof
@@ -50,15 +50,15 @@ related_formalizations:
     note: "Broader IEEE formalization. This project specifies normal-range rounding directly over rationals."
 status:
   scope: >-
-    Proposed statements for three raw bfloat16 blocks fixed by a specified
-    normalization. In input order the step-five norms for (cA)A and c(AA) are
+    Three raw bfloat16 blocks are fixed by the specified normalization. With
+    binary32 coefficients, exact two-term dot products and a binary32 then
+    bfloat16 store per tensor operation, the step-five norms for (cA)A and c(AA) are
     (131, 135/128), (289/256, 7766016), (8224768, 7766016). Both exact orders
     yield the same matrix in each case with norm at most 3/2. For any rational
     2×2 matrix the Gram test gives an upper bound on squared Euclidean gain.
     No guarantee of polar accuracy, convergence, implementation equivalence,
-    optimizer behavior or training outcomes. Independent statement audit complete. Proof development pending.
-  # Fill the submission counts once proofs are complete.
-  sorry_count: null
+    optimizer behavior or training outcomes.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
@@ -68,22 +68,26 @@ automation:
       framework: "T3 Code with Codex"
       tool_setup: "Lean 4.37.0, Mathlib v4.37.0, Python exact arithmetic and local CPU PyTorch experiments."
       cost:
-        wall_time: "In progress"
+        wall_time: "Approximately half an hour through initial local verification"
         spend_usd: "not tracked"
         hardware: "Local Apple silicon Mac"
       prompting_notes: "Investigate concrete finite failures, check normalization and develop a sound norm test."
   spend_usd: "not tracked"
-  notes: "David I. Goldstick approved the research scope. AI assisted the search, programming, statement design, proof experiments and documentation."
+  notes: "David I. Goldstick approved the research scope. AI assisted the search, programming, statement design, Lean proofs and documentation. Claude Opus 5.5 Extra High independently audited the statements and the Stage 2 record."
 fidelity:
   divergences: >-
-    Five steps with fixed dyadics instead of eight with the paper's binary64
-    coefficients. Exact two-term dot sums and explicit nearest-even stores.
+    Five fixed dyadic triples, the binary32 roundings of the first five
+    triples from a ten-step fit of the pinned code. The paper uses eight
+    steps with binary64 coefficients. The implementation uses torch.compile.
+    The model follows the unfused order with exact two-term dot sums and
+    explicit nearest-even stores. Each input to the matrix store must be
+    zero or have magnitude in [2^(-126), 2^127).
     The raw norm is rounded to binary32 then bfloat16 before a rounded scale
     and epsilon addition. Only unit-denominator cases strictly inside one
     binade are asserted. No fused operations, exceptional values, subnormal
     behavior or general IEEE refinement. The Gram test uses exact arithmetic.
 review:
-  status: "AI-audited draft"
+  status: "AI statement audit completed"
   reviewers: []
   notes: "GPT-6.3-Astra High drafted the statements. Claude Opus 5.5 Extra High performed a fresh, read-only, different-family Stage 2 audit. Statements PASS and planned record PASS on d16c8c3. This was an AI audit, without human peer review."
 alignment:
@@ -92,21 +96,21 @@ alignment:
     - source: "this formalization, reference-order example"
       lean: "MuonRounding.reference_failure"
       module: "Solution"
-      status: "proved (target for submission)"
-      note: "First input, both orders, normalization and control."
+      status: "proved"
+      note: "For (160, 320)/512, normalization fixes the block. Step-five norms are 131 and 135/128. Both exact orders agree with norm at most 3/2."
     - source: "this formalization, regrouped example"
       lean: "MuonRounding.regrouped_failure"
       module: "Solution"
-      status: "proved (target for submission)"
-      note: "Second input, both orders, normalization and control."
+      status: "proved"
+      note: "For (133, 334)/512, normalization fixes the block. Step-five norms are 289/256 and 7,766,016. Both exact orders agree with norm at most 3/2."
     - source: "this formalization, common failure"
       lean: "MuonRounding.shared_failure"
       module: "Solution"
-      status: "proved (target for submission)"
-      note: "Third input, both orders, normalization and control."
+      status: "proved"
+      note: "For (138, 330)/512, normalization fixes the block. Step-five norms are 8,224,768 and 7,766,016. Both exact orders agree with norm at most 3/2."
     - source: "this formalization, application of the classical Gram row-sum bound"
       lean: "MuonRounding.guard_sound"
       module: "Solution"
-      status: "proved (target for submission)"
-      note: "One-sided certificate for rational 2×2 outputs tested exactly."
+      status: "proved"
+      note: "For any rational 2×2 output, bounding both absolute Gram row sums by L bounds squared gain by L on every real vector."
 acknowledgements: "The authors of Polar Express and Muon can fail silently on small blocks, the Lean and Mathlib communities, and the TheoremRadar template."
