@@ -1,16 +1,19 @@
 cff-version: 1.2.0
-message: "If you use this formalization, please cite it using the metadata below."
-title: "TEMPLATE: Formalization of <Paper Title> in Lean 4"
+message: "Please cite this work using the metadata below."
+title: "Lean 4 Verification of Rounding Failures and a Norm Safeguard for Muon’s Polar Express Iteration"
 version: "1.0.0"
 license: "Apache-2.0"
-repository-code: "TEMPLATE: https://github.com/<owner>/<repo>"
 authors:
-  - family-names: "TEMPLATE: Last"
-    given-names: "TEMPLATE: First"
-    orcid: "TEMPLATE: https://orcid.org/0000-0000-0000-0000"
+  - family-names: "Goldstick"
+    given-names: "David I."
+    orcid: "https://orcid.org/0009-0000-3722-2887"
 references:
   - type: article
-    title: "TEMPLATE: Original Paper Title"
+    title: "Muon can fail silently on small blocks"
+    authors:
+      - {family-names: "Wang", given-names: "Jinhua"}
+      - {family-names: "Brunswic", given-names: "Leo"}
+      - {family-names: "Sengupta", given-names: "Biswa"}
     identifiers:
       - type: other
-        value: "TEMPLATE: arXiv:YYYY.NNNNNv1"
+        value: "arXiv:2612.08388v1"
